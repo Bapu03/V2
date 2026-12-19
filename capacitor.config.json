@@ -1,0 +1,9 @@
+{
+  "appId": "com.b2creation.boomerangblaster",
+  "appName": "Boomerang Blaster",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  }
+}
