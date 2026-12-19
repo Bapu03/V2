@@ -1,53 +1,55 @@
-name: Build Boomerang Blaster APK
+
+name: Build Android APK
 
 on:
   workflow_dispatch:
   push:
-    branches: [ main, master ]
-
-permissions:
-  contents: read
+    branches:
+      - main
 
 jobs:
-  build-apk:
-    name: Build Android APK
+  build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
-      - name: Set up Java
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: 21
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK packages
-        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+      - name: Check project files
+        run: |
+          echo "Checking project files..."
+          test -f package.json
+          test -f capacitor.config.json
+          test -f www/index.html
 
       - name: Install Node dependencies
         run: npm install
 
-      - name: Generate Android project
-        run: npx cap add android
+      - name: Add Android platform
+        run: |
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
 
-      - name: Copy game into Android project
+      - name: Sync Android project
         run: npx cap sync android
 
-      - name: Build debug APK
-        working-directory: android
+      - name: Build Debug APK
         run: |
+          cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
@@ -55,4 +57,3 @@ jobs:
           name: Boomerang-Blaster-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-          retention-days: 14
